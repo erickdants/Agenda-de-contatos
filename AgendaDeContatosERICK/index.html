@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda de Contatos</title>
+    <link rel="stylesheet" href="visual.css">
+    <script>
+        const listaContatos = [];
+        let posicaoEdicao = -1; 
+
+        function renderizarTela(filtro) {
+            const divLista = document.querySelector("#lista-contatos");
+            divLista.innerHTML = ""; 
+
+            for (let i = 0; i < listaContatos.length; i++) {
+                const contato = listaContatos[i];
+
+                if (filtro) {
+                    const nomeMinusculo = contato.nome.toLowerCase();
+                    const filtroMinusculo = filtro.toLowerCase();
+                    if (nomeMinusculo.indexOf(filtroMinusculo) == -1) {
+                        continue; 
+                    }
+                }
+
+                divLista.innerHTML += `
+                    <div class="card-contato">
+                        <p><strong>Nome:</strong> ${contato.nome}</p>
+                        <p><strong>Telefone:</strong> ${contato.telefone}</p>
+                        <p><strong>E-mail:</strong> ${contato.email}</p>
+                        <button class="btn-editar" onclick="prepararEdicao(${i})">Editar</button>
+                        <button class="btn-excluir" onclick="excluirContato(${i})">Excluir</button>
+                    </div>
+                `;
+            }
+        }
+
+        function salvarContato() {
+            const nomeDigitado = document.querySelector("#nome").value;
+            const telefoneDigitado = document.querySelector("#telefone").value;
+            const emailDigitado = document.querySelector("#email").value;
+            const pErro = document.querySelector("#mensagem-erro");
+
+            pErro.innerText = ""; 
+
+            if (nomeDigitado == "" || telefoneDigitado == "" || emailDigitado == "") {
+                pErro.innerText = "Erro: Todos os campos são obrigatórios!";
+                return;
+            }
+
+            else if (emailDigitado.indexOf("@") == -1 || emailDigitado.indexOf(".") == -1) {
+                pErro.innerText = "Erro: Digite um e-mail válido!";
+                return;
+            }
+
+            else if (telefoneDigitado.length < 14) {
+                pErro.innerText = "Erro: Telefone inválido. Use o formato exibido acima no placeholder";
+                return;
+            }
+
+            for (let i = 0; i < listaContatos.length; i++) {
+                if (listaContatos[i].email == emailDigitado && i != posicaoEdicao) {
+                    pErro.innerText = "Erro: Este e-mail já está cadastrado!";
+                    return;
+                }
+            }
+
+            const contatoObjeto = {
+                nome: nomeDigitado,
+                telefone: telefoneDigitado,
+                email: emailDigitado
+            };
+
+            if (posicaoEdicao == -1) {
+                listaContatos.push(contatoObjeto);
+            } else {
+                listaContatos[posicaoEdicao] = contatoObjeto;
+                cancelarEdicao(); 
+            }
+
+            document.querySelector("#nome").value = "";
+            document.querySelector("#telefone").value = "";
+            document.querySelector("#email").value = "";
+
+            renderizarTela();
+        }
+
+        function excluirContato(posicao) {
+            const certeza = confirm("Deseja realmente excluir este contato?");
+            if (certeza) {
+                listaContatos.splice(posicao, 1);
+                renderizarTela(); 
+            }
+        }
+
+        function prepararEdicao(posicao) {
+            const contato = listaContatos[posicao];
+            document.querySelector("#nome").value = contato.nome; 
+            document.querySelector("#telefone").value = contato.telefone;
+            document.querySelector("#email").value = contato.email;
+
+            posicaoEdicao = posicao;
+            document.querySelector("#titulo-form").innerText = "Editando Contato";
+            document.querySelector("#btn-cancelar").style.display = "block";
+        }
+
+        function cancelarEdicao() {
+            posicaoEdicao = -1;
+            document.querySelector("#titulo-form").innerText = "Novo Contato";
+            document.querySelector("#btn-cancelar").style.display = "none";
+            
+            document.querySelector("#nome").value = "";
+            document.querySelector("#telefone").value = "";
+            document.querySelector("#email").value = "";
+        }
+
+        function buscarContato() {
+            const textoBusca = document.querySelector("#busca").value;
+            renderizarTela(textoBusca); 
+        }
+    </script>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Agenda de Contatos</h1>
+
+        <div class="conteudo-principal">
+            
+            <div class="formulario">
+                <h2 id="titulo-form">Novo Contato</h2>
+
+                <label>Nome Completo</label>
+                <input type="text" id="nome" placeholder="Insira seu nome...">
+
+                <label>Telefone</label>
+                <input type="text" id="telefone" placeholder="(84) 91234-5678">
+
+                <label>E-mail *</label>
+                <input type="text" id="email" placeholder="fulano@gmail.com">
+
+                <p id="mensagem-erro" style="color: red; font-weight: bold;"></p>
+
+                <button id="btn-salvar" onclick="salvarContato()">Salvar</button>
+                <button id="btn-cancelar" onclick="cancelarEdicao()" style="display: none; background-color: gray;">Cancelar</button>
+            </div>
+
+            <div class="secao-lista">
+                <h2>Meus Contatos</h2>
+                <input type="text" id="busca" oninput="buscarContato()" placeholder="Buscar por nome...">
+
+                <div id="lista-contatos"></div>
+            </div>
+
+        </div> 
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
