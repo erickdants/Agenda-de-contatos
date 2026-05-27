@@ -9,7 +9,7 @@
         const listaContatos = [];
         let posicaoEdicao = -1; 
 
-        function renderizarTela(filtro) {
+        function rendTela(filtro) {
             const divLista = document.querySelector("#lista-contatos");
             divLista.innerHTML = ""; 
 
@@ -45,23 +45,23 @@
             pErro.innerText = ""; 
 
             if (nomeDigitado == "" || telefoneDigitado == "" || emailDigitado == "") {
-                pErro.innerText = "Erro: Todos os campos são obrigatórios!";
+                pErro.innerText = "Todos os campos são obrigatórios";
                 return;
             }
 
             else if (emailDigitado.indexOf("@") == -1 || emailDigitado.indexOf(".") == -1) {
-                pErro.innerText = "Erro: Digite um e-mail válido!";
+                pErro.innerText = "Digite um e-mail válido";
                 return;
             }
 
             else if (telefoneDigitado.length < 14) {
-                pErro.innerText = "Erro: Telefone inválido. Use o formato exibido acima no placeholder";
+                pErro.innerText = "Telefone inválido. Use o formato exibido acima no placeholder";
                 return;
             }
 
             for (let i = 0; i < listaContatos.length; i++) {
                 if (listaContatos[i].email == emailDigitado && i != posicaoEdicao) {
-                    pErro.innerText = "Erro: Este e-mail já está cadastrado!";
+                    pErro.innerText = "Este e-mail já está cadastrado!";
                     return;
                 }
             }
@@ -83,14 +83,14 @@
             document.querySelector("#telefone").value = "";
             document.querySelector("#email").value = "";
 
-            renderizarTela();
+            rendTela();
         }
 
         function excluirContato(posicao) {
-            const certeza = confirm("Deseja realmente excluir este contato?");
+            const certeza = confirm("Gostaria de excluir este contato?");
             if (certeza) {
                 listaContatos.splice(posicao, 1);
-                renderizarTela(); 
+                rendTela(); 
             }
         }
 
@@ -107,7 +107,7 @@
 
         function cancelarEdicao() {
             posicaoEdicao = -1;
-            document.querySelector("#titulo-form").innerText = "Novo Contato";
+            document.querySelector("#titulo-form").innerText = "Novo contato";
             document.querySelector("#btn-cancelar").style.display = "none";
             
             document.querySelector("#nome").value = "";
@@ -117,8 +117,10 @@
 
         function buscarContato() {
             const textoBusca = document.querySelector("#busca").value;
-            renderizarTela(textoBusca); 
+            rendTela(textoBusca); 
         }
+
+        
     </script>
 </head>
 <body>
@@ -156,6 +158,7 @@
         </div> 
     </div>
 
-    <script src="script.js"></script>
+    <!-- <script src="script.js"></script> -->
 </body>
-</html>
+</html> 
+novo
